@@ -3,6 +3,7 @@ package edu.teamrocket.enzinium;
 import java.security.PublicKey;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 public class TokenContract {
     private final Address address;
@@ -64,6 +65,52 @@ public class TokenContract {
         return this.getBalances().getOrDefault(pk, 0.0);
     }
 
+    
+
+    public void require(boolean condition) {
+        if (!condition) {
+            throw new IllegalArgumentException("No hay suficientes fondos");
+        }
+    }
+
+    public void transfer(PublicKey pk, double units) {
+        try {
+            PublicKey ownerPK = this.address.getPK();
+            
+            require(balanceOf(ownerPK) >= units);
+            
+            this.getBalances().put(ownerPK, balanceOf(ownerPK) - units);
+            this.getBalances().put(pk, balanceOf(pk) + units);
+            
+        } catch (IllegalArgumentException e) {}
+    }
+
+    public void transfer(PublicKey senderPK, PublicKey destinationKey, double units) {
+        try {
+            require(balanceOf(senderPK) >= units);
+            this.getBalances().put(senderPK, balanceOf(senderPK) - units);
+            this.getBalances().put(destinationKey, balanceOf(destinationKey) + units);
+
+        } catch (IllegalArgumentException e) {}
+    } 
+
+    public String owners() {
+    PublicKey ownerPK = this.address.getPK();
+
+        return this.getBalances().entrySet().stream()
+            .filter(entry -> !entry.getKey().equals(ownerPK))
+            .map(entry -> "Owner: " + entry.getKey().hashCode() + " Tokens: " + entry.getValue())
+            .collect(Collectors.joining("\n"));
+    }
+
+    public double totalTokensSold() {
+
+        return this.getBalances().entrySet().stream()
+            .filter(entry -> !entry.getKey().equals(this.address.getPK()))
+            .mapToDouble(entry -> entry.getValue())
+            .sum();
+    }
+
     @Override
     public String toString() {
         return "Address: " + this.address.getPK().hashCode() + "\n"
@@ -74,6 +121,5 @@ public class TokenContract {
     }
 
     
-
     
 }
