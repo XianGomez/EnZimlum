@@ -111,6 +111,13 @@ public class TokenContract {
             .sum();
     }
 
+    public void payable(Address recipient, double enziniums) {
+        double ticketsToBuy = enziniums / this.getTokenPrice();
+        
+        this.transfer(recipient.getPK(), ticketsToBuy);
+        this.address.transferEZI(enziniums);
+    }
+
     @Override
     public String toString() {
         return "Address: " + this.address.getPK().hashCode() + "\n"
