@@ -1,6 +1,5 @@
 package edu.teamrocket.enzinium;
 
-import java.util.Objects;
 import java.security.KeyPair;
 import java.security.PrivateKey;
 import java.security.PublicKey;
@@ -50,5 +49,18 @@ public class Address {
         + ", Balance: " + this.getBalance()
         + this.symbol;
     }
+
+    public void transferEZI(double enziniums) {
+        this.setBalance(this.getBalance() + enziniums);
+    }
+
+    public void send(TokenContract contract, double enziniums) {
+        if (this.getBalance() >= enziniums) {
+            this.setBalance(this.getBalance() - enziniums);
+            contract.payable(this, enziniums);
+        }
+    }
+
+    
 
 }
