@@ -1,11 +1,16 @@
 package edu.teamrocket.enzinium;
 
+import java.security.PublicKey;
+import java.util.HashMap;
+import java.util.Map;
+
 public class TokenContract {
-    private Address address;
+    private final Address address;
     private String name;
     private String symbol;
-    private int totalSupply;
+    private double totalSupply;
     private double tokenPrice;
+    private Map<PublicKey, Double> balances = new HashMap<>();
 
     TokenContract(Address address) {
         this.address = address;
@@ -39,16 +44,25 @@ public class TokenContract {
         this.totalSupply = totalSupply;
     }
 
-    public int getTotalSupply() {
+    public double totalSupply() {
         return totalSupply;
     }
+
+    public void addOwner(PublicKey PK, Double totalSupply) {
+        this.balances.putIfAbsent(PK, totalSupply);
+    }
+
 
     @Override
     public String toString() {
         return "Address: " + this.address.getPK().hashCode() + "\n"
                + "Name: " + this.getName()+ "\n"
                + "Symbol: " + this.getSymbol()+ "\n"
-               + "Total supply: " + this.getTotalSupply()+ "\n"
+               + "Total supply: " + this.totalSupply()+ "\n"
                + "Token Price: " + this.getTokenPrice()+ "\n";
     }
+
+    
+
+    
 }
